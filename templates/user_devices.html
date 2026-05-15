@@ -1,0 +1,209 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+เชื่อมต่ออุปกรณ์ IoT
+{% endblock %}
+
+{% block page_subtitle %}
+เพิ่มอุปกรณ์ IoT แบบง่าย พร้อมสร้าง Device Code และ API Key อัตโนมัติ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เชื่อมต่ออุปกรณ์ใหม่</h2>
+    </div>
+
+    {% if houses %}
+
+    <form method="post" action="/user/devices/add/{{ user.id }}" class="form-grid">
+
+        <div>
+            <label>ชื่ออุปกรณ์</label>
+            <input type="text" name="device_name" placeholder="เช่น เซ็นเซอร์อุณหภูมิโรงเรือน 1" required>
+        </div>
+
+        <div>
+            <label>ประเภทอุปกรณ์</label>
+            <select name="device_type" required>
+                <option value="Temperature Sensor">เซ็นเซอร์อุณหภูมิ</option>
+                <option value="Humidity Sensor">เซ็นเซอร์ความชื้น</option>
+                <option value="Fan Controller">ตัวควบคุมพัดลม</option>
+                <option value="Light Controller">ตัวควบคุมไฟ</option>
+                <option value="Water Pump">ปั๊มน้ำ</option>
+                <option value="Feeder">เครื่องให้อาหาร</option>
+                <option value="Power Meter">มิเตอร์ไฟฟ้า</option>
+                <option value="ESP32 Controller">ESP32 Controller</option>
+            </select>
+        </div>
+
+        <div>
+            <label>โรงเรือน</label>
+            <select name="house_id" required>
+                {% for house in houses %}
+                <option value="{{ house.id }}">{{ house.house_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>หน่วย</label>
+            <select name="unit">
+                <option value="">ไม่ระบุ</option>
+                <option value="°C">°C</option>
+                <option value="%">%</option>
+                <option value="ppm">ppm</option>
+                <option value="lux">lux</option>
+                <option value="ON/OFF">ON/OFF</option>
+                <option value="V">V</option>
+                <option value="A">A</option>
+                <option value="W">W</option>
+                <option value="kg">kg</option>
+                <option value="L">L</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                สร้างอุปกรณ์และรหัสเชื่อมต่อ
+            </button>
+        </div>
+
+    </form>
+
+    {% else %}
+
+    <div class="warning-box">
+        ฟาร์มนี้ยังไม่มีโรงเรือน กรุณาให้เจ้าของระบบเพิ่มโรงเรือนก่อน
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+{% if house_blocks %}
+
+    {% for block in house_blocks %}
+
+    <div class="big-card">
+
+        <div class="section-header">
+            <h2>{{ block.house.house_name }}</h2>
+            <span class="status active-status">{{ block.house.status }}</span>
+        </div>
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>รหัสอุปกรณ์</th>
+                    <th>ชื่ออุปกรณ์</th>
+                    <th>ประเภท</th>
+                    <th>ค่าล่าสุด</th>
+                    <th>สถานะ</th>
+                    <th>API Key</th>
+                    <th>จัดการ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% if block.devices %}
+
+                    {% for device in block.devices %}
+
+                    <tr>
+                        <td>{{ device.device_code }}</td>
+                        <td>{{ device.device_name }}</td>
+                        <td>{{ device.device_type }}</td>
+
+                        <td>
+                            {% if device.latest_value %}
+                                {{ device.latest_value }} {{ device.unit }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if device.status == "ออนไลน์" %}
+                                <span class="status active-status">ออนไลน์</span>
+                            {% elif device.status == "ออฟไลน์" %}
+                                <span class="status offline-status">ออฟไลน์</span>
+                            {% else %}
+                                <span class="status warning-status">{{ device.status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <code>{{ device.api_key if device.api_key else "-" }}</code>
+                        </td>
+
+                        <td>
+                            <a href="/user/devices/view/{{ user.id }}/{{ device.id }}" class="small-btn link-btn">ดู</a>
+                            <a href="/user/devices/edit/{{ user.id }}/{{ device.id }}" class="small-btn edit link-btn">แก้ไข</a>
+
+                            <form method="post"
+                                  action="/user/devices/delete/{{ user.id }}/{{ device.id }}"
+                                  class="inline-form">
+                                <button class="small-btn danger" type="submit">ลบ</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="big-card">
+
+                                <h3>ข้อมูลสำหรับเชื่อม ESP32</h3>
+
+                                <p><b>Device Code:</b> <code>{{ device.device_code }}</code></p>
+                                <p><b>API Key:</b> <code>{{ device.api_key if device.api_key else "-" }}</code></p>
+
+                                <p><b>ส่งข้อมูล Sensor:</b></p>
+                                <code>
+                                    POST /api/device/data
+                                </code>
+
+                                <p><b>ดึงคำสั่ง:</b></p>
+                                <code>
+                                    GET /api/device/command/{{ device.device_code }}?api_key={{ device.api_key }}
+                                </code>
+
+                                <p><b>Ping เช็กออนไลน์:</b></p>
+                                <code>
+                                    GET /api/device/ping/{{ device.device_code }}?api_key={{ device.api_key }}
+                                </code>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty-text">
+                            ยังไม่มีอุปกรณ์ในโรงเรือนนี้
+                        </td>
+                    </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% endfor %}
+
+{% endif %}
+
+{% endblock %}

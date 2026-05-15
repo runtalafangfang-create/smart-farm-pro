@@ -1,0 +1,369 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+Automation Rules
+{% endblock %}
+
+{% block page_subtitle %}
+จัดการกฎอัตโนมัติแยกตามโรงเรือน
+{% endblock %}
+
+{% block content %}
+
+<div class="top-action-bar">
+
+    <form method="post" action="/owner/automation/run">
+        <button type="submit" class="primary-btn">
+            รัน Automation ทั้งระบบ
+        </button>
+    </form>
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มกฎอัตโนมัติ</h2>
+    </div>
+
+    <form method="post" action="/owner/automation/add" class="form-grid">
+
+        <div>
+            <label>ชื่อกฎ</label>
+            <input
+                type="text"
+                name="rule_name"
+                placeholder="เช่น เปิดพัดลมเมื่ออุณหภูมิสูง"
+                required
+            >
+        </div>
+
+        <div>
+            <label>ฟาร์ม</label>
+
+            <select name="farm_id" required>
+                {% for farm in farms %}
+                <option value="{{ farm.id }}">
+                    {{ farm.farm_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Sensor ต้นทาง</label>
+
+            <select name="sensor_device_id" required>
+
+                {% for device in devices %}
+
+                <option value="{{ device.id }}">
+
+                    {{ device.device_name }}
+                    ({{ device.device_type }})
+
+                    {% if device.house %}
+                    | {{ device.house.house_name }}
+                    {% endif %}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label>เงื่อนไข</label>
+
+            <select name="condition_operator" required>
+                <option value=">=">มากกว่าหรือเท่ากับ</option>
+                <option value=">">มากกว่า</option>
+                <option value="<=">น้อยกว่าหรือเท่ากับ</option>
+                <option value="<">น้อยกว่า</option>
+                <option value="==">เท่ากับ</option>
+                <option value="!=">ไม่เท่ากับ</option>
+            </select>
+        </div>
+
+        <div>
+            <label>ค่าที่กำหนด</label>
+
+            <input
+                type="number"
+                step="0.01"
+                name="condition_value"
+                required
+            >
+        </div>
+
+        <div>
+            <label>อุปกรณ์เป้าหมาย</label>
+
+            <select name="target_device_id" required>
+
+                {% for device in devices %}
+
+                <option value="{{ device.id }}">
+
+                    {{ device.device_name }}
+                    ({{ device.device_type }})
+
+                    {% if device.house %}
+                    | {{ device.house.house_name }}
+                    {% endif %}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label>คำสั่ง</label>
+
+            <select name="target_action" required>
+                <option value="ON">เปิด</option>
+                <option value="OFF">ปิด</option>
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+
+            <select name="status">
+                <option value="เปิดใช้งาน">เปิดใช้งาน</option>
+                <option value="ปิดใช้งาน">ปิดใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกกฎ
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- HOUSE BLOCKS -->
+<!-- ========================= -->
+
+{% for block in house_blocks %}
+
+<div class="big-card">
+
+    <div class="section-header">
+
+        <div>
+
+            <h2>
+                {{ block.house.house_name }}
+            </h2>
+
+            <p class="section-subtitle">
+
+                ฟาร์ม:
+                {{ block.farm.farm_name if block.farm else "-" }}
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <form
+                method="post"
+                action="/owner/automation/run/house/{{ block.house.id }}"
+            >
+
+                <button type="submit" class="secondary-btn">
+                    รัน Automation โรงเรือนนี้
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-title">
+                จำนวนอุปกรณ์
+            </div>
+
+            <div class="summary-value">
+                {{ block.devices | length }}
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-title">
+                จำนวน Rules
+            </div>
+
+            <div class="summary-value">
+                {{ block.rules | length }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <table class="data-table">
+
+        <thead>
+
+            <tr>
+                <th>ชื่อกฎ</th>
+                <th>Sensor</th>
+                <th>เงื่อนไข</th>
+                <th>อุปกรณ์เป้าหมาย</th>
+                <th>คำสั่ง</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% if block.rules %}
+
+                {% for rule in block.rules %}
+
+                <tr>
+
+                    <td>
+                        {{ rule.rule_name }}
+                    </td>
+
+                    <td>
+
+                        {% if rule.sensor_device %}
+
+                            {{ rule.sensor_device.device_name }}
+                            <br>
+
+                            <span class="table-sub-text">
+                                {{ rule.sensor_device.device_type }}
+                            </span>
+
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ rule.condition_operator }}
+                        {{ rule.condition_value }}
+
+                    </td>
+
+                    <td>
+
+                        {% if rule.target_device %}
+
+                            {{ rule.target_device.device_name }}
+                            <br>
+
+                            <span class="table-sub-text">
+                                {{ rule.target_device.device_type }}
+                            </span>
+
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if rule.target_action == "ON" %}
+
+                            <span class="status active-status">
+                                เปิด
+                            </span>
+
+                        {% else %}
+
+                            <span class="status warning-status">
+                                ปิด
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if rule.status == "เปิดใช้งาน" %}
+
+                            <span class="status active-status">
+                                เปิดใช้งาน
+                            </span>
+
+                        {% else %}
+
+                            <span class="status warning-status">
+                                ปิดใช้งาน
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <form
+                            method="post"
+                            action="/owner/automation/delete/{{ rule.id }}"
+                            class="inline-form"
+                        >
+
+                            <button
+                                type="submit"
+                                class="small-btn danger"
+                            >
+                                ลบ
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+
+                    <td colspan="7" class="empty-text">
+                        โรงเรือนนี้ยังไม่มี Automation Rules
+                    </td>
+
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}

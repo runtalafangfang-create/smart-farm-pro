@@ -1,0 +1,173 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+จัดการผู้ใช้งาน
+{% endblock %}
+
+{% block page_subtitle %}
+สร้าง แก้ไข และกำหนดสิทธิ์ผู้ใช้งาน
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มผู้ใช้งานใหม่</h2>
+    </div>
+
+    {% if farms %}
+
+    <form method="post" action="/owner/users/add" class="form-grid">
+
+        <div>
+            <label>ชื่อผู้ใช้</label>
+            <input type="text" name="username" placeholder="เช่น user001" required>
+        </div>
+
+        <div>
+            <label>รหัสผ่าน</label>
+            <input type="text" name="password" placeholder="รหัสผ่าน" required>
+        </div>
+
+        <div>
+            <label>ชื่อแสดงผล</label>
+            <input type="text" name="display_name" placeholder="ชื่อผู้ใช้งาน" required>
+        </div>
+
+        <div>
+            <label>ฟาร์มที่รับผิดชอบ</label>
+            <select name="farm_id" required>
+                {% for farm in farms %}
+                <option value="{{ farm.id }}">
+                    {{ farm.farm_name }} - {{ farm.customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>สิทธิ์</label>
+            <select name="role">
+                <option value="farm_user">ผู้ใช้งานฟาร์ม</option>
+                <option value="farm_manager">ผู้จัดการฟาร์ม</option>
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน">ใช้งาน</option>
+                <option value="พักใช้งาน">พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกผู้ใช้งาน
+            </button>
+        </div>
+
+    </form>
+
+    {% else %}
+
+    <div class="warning-box">
+        กรุณาเพิ่มฟาร์มก่อน จึงจะสามารถสร้างผู้ใช้งานได้
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>บัญชีผู้ใช้งานทั้งหมด</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>ชื่อผู้ใช้</th>
+                <th>ชื่อแสดงผล</th>
+                <th>ฟาร์ม</th>
+                <th>ลูกค้า</th>
+                <th>สิทธิ์</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if app_users %}
+
+                {% for user in app_users %}
+
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.display_name }}</td>
+                    <td>{{ user.farm.farm_name }}</td>
+                    <td>{{ user.farm.customer.customer_name }}</td>
+
+                    <td>
+                        {% if user.role == "farm_manager" %}
+                            ผู้จัดการฟาร์ม
+                        {% else %}
+                            ผู้ใช้งานฟาร์ม
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.status == "ใช้งาน" %}
+                            <span class="status active-status">ใช้งาน</span>
+                        {% else %}
+                            <span class="status pause-status">พักใช้งาน</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="/owner/users/view/{{ user.id }}"
+                           class="small-btn link-btn">
+                            ดู
+                        </a>
+
+                        <a href="/owner/users/edit/{{ user.id }}"
+                           class="small-btn edit link-btn">
+                            แก้ไข
+                        </a>
+
+                        <form method="post"
+                              action="/owner/users/delete/{{ user.id }}"
+                              class="inline-form">
+
+                            <button class="small-btn danger" type="submit">
+                                ลบ
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-text">
+                        ยังไม่มีข้อมูลผู้ใช้งาน
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+รายละเอียดผู้ใช้งาน
+{% endblock %}
+
+{% block page_subtitle %}
+ดูข้อมูลบัญชีผู้ใช้งานและสิทธิ์การเข้าใช้งาน
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <h2>{{ app_user.display_name }}</h2>
+
+    <div class="settings-list">
+
+        <div class="setting-row">
+            <strong>ชื่อผู้ใช้</strong>
+            <span>{{ app_user.username }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ฟาร์มที่รับผิดชอบ</strong>
+            <span>{{ app_user.farm.farm_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ลูกค้า</strong>
+            <span>{{ app_user.farm.customer.customer_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>สิทธิ์</strong>
+            <span>
+                {% if app_user.role == "farm_manager" %}
+                    ผู้จัดการฟาร์ม
+                {% else %}
+                    ผู้ใช้งานฟาร์ม
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="setting-row">
+            <strong>สถานะ</strong>
+            <span>{{ app_user.status }}</span>
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="/owner/users/edit/{{ app_user.id }}" class="primary-btn link-btn">
+        แก้ไขผู้ใช้งาน
+    </a>
+
+    <a href="/owner/users" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

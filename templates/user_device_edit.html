@@ -1,0 +1,97 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+แก้ไขอุปกรณ์ IoT
+{% endblock %}
+
+{% block page_subtitle %}
+แก้ไขอุปกรณ์ในฟาร์มของคุณ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <form method="post"
+          action="/user/devices/update/{{ user.id }}/{{ device.id }}"
+          class="form-grid">
+
+        <div>
+            <label>รหัสอุปกรณ์</label>
+            <input type="text" name="device_code" value="{{ device.device_code }}" required>
+        </div>
+
+        <div>
+            <label>ชื่ออุปกรณ์</label>
+            <input type="text" name="device_name" value="{{ device.device_name }}" required>
+        </div>
+
+        <div>
+            <label>ประเภทอุปกรณ์</label>
+            <select name="device_type" required>
+                <option value="Temperature Sensor" {% if device.device_type == "Temperature Sensor" %}selected{% endif %}>เซ็นเซอร์อุณหภูมิ</option>
+                <option value="Humidity Sensor" {% if device.device_type == "Humidity Sensor" %}selected{% endif %}>เซ็นเซอร์ความชื้น</option>
+                <option value="Fan Controller" {% if device.device_type == "Fan Controller" %}selected{% endif %}>ตัวควบคุมพัดลม</option>
+                <option value="Light Controller" {% if device.device_type == "Light Controller" %}selected{% endif %}>ตัวควบคุมไฟ</option>
+                <option value="Water Pump" {% if device.device_type == "Water Pump" %}selected{% endif %}>ปั๊มน้ำ</option>
+                <option value="Feeder" {% if device.device_type == "Feeder" %}selected{% endif %}>เครื่องให้อาหาร</option>
+                <option value="Power Meter" {% if device.device_type == "Power Meter" %}selected{% endif %}>มิเตอร์ไฟฟ้า</option>
+                <option value="ESP32 Controller" {% if device.device_type == "ESP32 Controller" %}selected{% endif %}>ESP32 Controller</option>
+            </select>
+        </div>
+
+        <div>
+            <label>โรงเรือน</label>
+            <select name="house_id" required>
+                {% for house in houses %}
+                <option value="{{ house.id }}" {% if device.house_id == house.id %}selected{% endif %}>
+                    {{ house.house_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ออนไลน์" {% if device.status == "ออนไลน์" %}selected{% endif %}>ออนไลน์</option>
+                <option value="ออฟไลน์" {% if device.status == "ออฟไลน์" %}selected{% endif %}>ออฟไลน์</option>
+                <option value="ซ่อมบำรุง" {% if device.status == "ซ่อมบำรุง" %}selected{% endif %}>ซ่อมบำรุง</option>
+            </select>
+        </div>
+
+        <div>
+            <label>ค่าล่าสุด</label>
+            <input type="text" name="latest_value" value="{{ device.latest_value }}">
+        </div>
+
+        <div>
+            <label>หน่วย</label>
+            <select name="unit">
+                <option value="" {% if device.unit == "" %}selected{% endif %}>ไม่ระบุ</option>
+                <option value="°C" {% if device.unit == "°C" %}selected{% endif %}>°C</option>
+                <option value="%" {% if device.unit == "%" %}selected{% endif %}>%</option>
+                <option value="ppm" {% if device.unit == "ppm" %}selected{% endif %}>ppm</option>
+                <option value="lux" {% if device.unit == "lux" %}selected{% endif %}>lux</option>
+                <option value="ON/OFF" {% if device.unit == "ON/OFF" %}selected{% endif %}>ON/OFF</option>
+                <option value="V" {% if device.unit == "V" %}selected{% endif %}>V</option>
+                <option value="A" {% if device.unit == "A" %}selected{% endif %}>A</option>
+                <option value="W" {% if device.unit == "W" %}selected{% endif %}>W</option>
+                <option value="kg" {% if device.unit == "kg" %}selected{% endif %}>kg</option>
+                <option value="L" {% if device.unit == "L" %}selected{% endif %}>L</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">บันทึกการแก้ไข</button>
+        </div>
+
+    </form>
+
+    <br>
+
+    <a href="/user/devices/{{ user.id }}" class="small-btn link-btn">กลับ</a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+อุปกรณ์ IoT
+{% endblock %}
+
+{% block page_subtitle %}
+จัดการอุปกรณ์ IoT แยกตามโรงเรือน
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มอุปกรณ์ IoT</h2>
+    </div>
+
+    <form method="post" action="/owner/devices/add" class="form-grid">
+
+        <div>
+            <label>รหัสอุปกรณ์</label>
+            <input type="text" name="device_code" placeholder="เช่น TEMP-001" required>
+        </div>
+
+        <div>
+            <label>ชื่ออุปกรณ์</label>
+            <input type="text" name="device_name" placeholder="เช่น เซ็นเซอร์อุณหภูมิ" required>
+        </div>
+
+        <div>
+            <label>ประเภทอุปกรณ์</label>
+            <select name="device_type" required>
+                <option value="Temperature Sensor">เซ็นเซอร์อุณหภูมิ</option>
+                <option value="Humidity Sensor">เซ็นเซอร์ความชื้น</option>
+                <option value="Fan Controller">ตัวควบคุมพัดลม</option>
+                <option value="Light Controller">ตัวควบคุมไฟ</option>
+                <option value="Water Pump">ปั๊มน้ำ</option>
+                <option value="Feeder">เครื่องให้อาหาร</option>
+                <option value="Power Meter">มิเตอร์ไฟฟ้า</option>
+                <option value="ESP32 Controller">ESP32 Controller</option>
+            </select>
+        </div>
+
+        <div>
+            <label>โรงเรือน</label>
+            <select name="house_id" required>
+                {% for house in houses %}
+                <option value="{{ house.id }}">
+                    {{ house.house_name }} - {{ house.farm.farm_name if house.farm else "-" }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะเริ่มต้น</label>
+            <select name="status">
+                <option value="ออนไลน์">ออนไลน์</option>
+                <option value="ออฟไลน์">ออฟไลน์</option>
+                <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
+            </select>
+        </div>
+
+        <div>
+            <label>ค่าล่าสุด</label>
+            <input type="text" name="latest_value" placeholder="เช่น 30.5">
+        </div>
+
+        <div>
+            <label>หน่วย</label>
+            <select name="unit">
+                <option value="">ไม่ระบุ</option>
+                <option value="°C">°C</option>
+                <option value="%">%</option>
+                <option value="ppm">ppm</option>
+                <option value="lux">lux</option>
+                <option value="ON/OFF">ON/OFF</option>
+                <option value="V">V</option>
+                <option value="A">A</option>
+                <option value="W">W</option>
+                <option value="kg">kg</option>
+                <option value="L">L</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกอุปกรณ์
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>รายการอุปกรณ์ IoT ทั้งหมด</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>รหัส</th>
+                <th>ชื่ออุปกรณ์</th>
+                <th>ประเภท</th>
+                <th>โรงเรือน</th>
+                <th>ฟาร์ม</th>
+                <th>ค่าล่าสุด</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if devices %}
+
+                {% for device in devices %}
+
+                <tr>
+                    <td>{{ device.device_code }}</td>
+
+                    <td>{{ device.device_name }}</td>
+
+                    <td>{{ device.device_type }}</td>
+
+                    <td>
+                        {{ device.house.house_name if device.house else "-" }}
+                    </td>
+
+                    <td>
+                        {% if device.house and device.house.farm %}
+                            {{ device.house.farm.farm_name }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if device.latest_value %}
+                            {{ device.latest_value }} {{ device.unit }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if device.status == "ออนไลน์" %}
+                            <span class="status active-status">ออนไลน์</span>
+                        {% elif device.status == "ออฟไลน์" %}
+                            <span class="status offline-status">ออฟไลน์</span>
+                        {% else %}
+                            <span class="status warning-status">ซ่อมบำรุง</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="/owner/devices/view/{{ device.id }}" class="small-btn link-btn">
+                            ดู
+                        </a>
+
+                        <a href="/owner/devices/edit/{{ device.id }}" class="small-btn edit link-btn">
+                            แก้ไข
+                        </a>
+
+                        <form method="post" action="/owner/devices/delete/{{ device.id }}" class="inline-form">
+                            <button type="submit" class="small-btn danger">
+                                ลบ
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty-text">
+                        ยังไม่มีอุปกรณ์ IoT
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

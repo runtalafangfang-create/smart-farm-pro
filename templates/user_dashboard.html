@@ -1,0 +1,457 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+Dashboard ฟาร์มของฉัน
+{% endblock %}
+
+{% block page_subtitle %}
+Dashboard สด แยกตามโรงเรือน พร้อมกราฟ Sensor
+{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="big-card">
+    <h2>{{ farm.farm_name }}</h2>
+    <p>เจ้าของฟาร์ม: {{ farm.customer.customer_name if farm.customer else "-" }}</p>
+    <p>ระบบจะรีเฟรชข้อมูลอัตโนมัติทุก 10 วินาที</p>
+</div>
+
+<div class="card-grid">
+
+    <div class="dashboard-card">
+        <h3>จำนวนโรงเรือน</h3>
+        <div class="card-number">{{ houses|length }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ IoT ทั้งหมด</h3>
+        <div class="card-number">{{ total_devices }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ออนไลน์</h3>
+        <div class="card-number">{{ total_online }}</div>
+    </div>
+
+</div>
+
+
+<div class="card-grid">
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ออฟไลน์</h3>
+        <div class="card-number">{{ total_offline }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>แจ้งเตือนทั้งหมด</h3>
+        <div class="card-number">{{ total_alerts }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>แจ้งเตือนยังไม่อ่าน</h3>
+        <div class="card-number">{{ total_unread_alerts }}</div>
+    </div>
+
+</div>
+
+
+{% if house_blocks %}
+
+    {% for block in house_blocks %}
+
+    <div class="big-card">
+
+        <div class="section-header">
+
+            <div>
+                <h2>{{ block.house.house_name }}</h2>
+                <p class="section-subtitle">
+                    สถานะโรงเรือน: {{ block.house.status }}
+                </p>
+            </div>
+
+            {% if block.offline_count > 0 %}
+                <span class="status warning-status">
+                    มีอุปกรณ์ออฟไลน์
+                </span>
+            {% else %}
+                <span class="status active-status">
+                    ปกติ
+                </span>
+            {% endif %}
+
+        </div>
+
+
+        <div class="card-grid">
+
+            <div class="dashboard-card">
+                <h3>อุณหภูมิล่าสุด</h3>
+
+                {% if block.latest_temperature %}
+                    <div class="card-number">{{ block.latest_temperature }}</div>
+                {% else %}
+                    <div class="card-text">ยังไม่มีข้อมูล</div>
+                {% endif %}
+            </div>
+
+            <div class="dashboard-card">
+                <h3>ความชื้นล่าสุด</h3>
+
+                {% if block.latest_humidity %}
+                    <div class="card-number">{{ block.latest_humidity }}</div>
+                {% else %}
+                    <div class="card-text">ยังไม่มีข้อมูล</div>
+                {% endif %}
+            </div>
+
+            <div class="dashboard-card">
+                <h3>อุปกรณ์ในโรงเรือน</h3>
+                <div class="card-number">{{ block.devices|length }}</div>
+            </div>
+
+        </div>
+
+
+        <div class="card-grid">
+
+            <div class="dashboard-card">
+                <h3>ออนไลน์</h3>
+                <div class="card-number">{{ block.online_count }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>ออฟไลน์</h3>
+                <div class="card-number">{{ block.offline_count }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>แจ้งเตือนยังไม่อ่าน</h3>
+                <div class="card-number">{{ block.unread_alerts_count }}</div>
+            </div>
+
+        </div>
+
+
+        <div class="section-header">
+            <h2>กราฟ Sensor ของ {{ block.house.house_name }}</h2>
+        </div>
+
+        <div class="card-grid">
+
+            <div class="dashboard-card">
+                <h3>กราฟอุณหภูมิ</h3>
+
+                {% if block.temperature_device_id %}
+                    <canvas
+                        id="temperatureChart{{ block.house.id }}"
+                        data-device-id="{{ block.temperature_device_id }}"
+                        data-user-id="{{ user.id }}">
+                    </canvas>
+                {% else %}
+                    <div class="card-text">ยังไม่มี Sensor อุณหภูมิ</div>
+                {% endif %}
+            </div>
+
+            <div class="dashboard-card">
+                <h3>กราฟความชื้น</h3>
+
+                {% if block.humidity_device_id %}
+                    <canvas
+                        id="humidityChart{{ block.house.id }}"
+                        data-device-id="{{ block.humidity_device_id }}"
+                        data-user-id="{{ user.id }}">
+                    </canvas>
+                {% else %}
+                    <div class="card-text">ยังไม่มี Sensor ความชื้น</div>
+                {% endif %}
+            </div>
+
+        </div>
+
+
+        <div class="section-header">
+            <h2>สถานะอุปกรณ์ของ {{ block.house.house_name }}</h2>
+        </div>
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>อุปกรณ์</th>
+                    <th>ประเภท</th>
+                    <th>ค่าล่าสุด</th>
+                    <th>สถานะ</th>
+                    <th>ติดต่อล่าสุด</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% if block.devices %}
+
+                    {% for device in block.devices %}
+
+                    <tr>
+                        <td>
+                            {{ device.device_name }}
+                            <br>
+                            <span class="table-sub-text">
+                                {{ device.device_code }}
+                            </span>
+                        </td>
+
+                        <td>{{ device.device_type }}</td>
+
+                        <td>
+                            {% if device.latest_value %}
+                                {{ device.latest_value }} {{ device.unit }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if device.status == "ออนไลน์" %}
+                                <span class="status active-status">ออนไลน์</span>
+                            {% elif device.status == "ออฟไลน์" %}
+                                <span class="status offline-status">ออฟไลน์</span>
+                            {% else %}
+                                <span class="status warning-status">{{ device.status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if device.last_seen %}
+                                {{ device.last_seen.strftime('%d/%m/%Y %H:%M:%S') }}
+                            {% else %}
+                                ยังไม่เคยติดต่อ
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-text">
+                            ยังไม่มีอุปกรณ์ในโรงเรือนนี้
+                        </td>
+                    </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+
+        <br>
+
+
+        <div class="section-header">
+            <h2>Sensor ล่าสุดของ {{ block.house.house_name }}</h2>
+        </div>
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>เวลา</th>
+                    <th>อุปกรณ์</th>
+                    <th>ประเภท</th>
+                    <th>ค่า</th>
+                    <th>หน่วย</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% if block.latest_logs %}
+
+                    {% for log in block.latest_logs %}
+
+                    <tr>
+                        <td>{{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        <td>{{ log.device.device_name }}</td>
+                        <td>{{ log.device.device_type }}</td>
+                        <td>{{ log.value }}</td>
+                        <td>{{ log.unit }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-text">
+                            ยังไม่มีข้อมูล Sensor ของโรงเรือนนี้
+                        </td>
+                    </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+
+        <br>
+
+
+        <div class="section-header">
+            <h2>คำสั่งล่าสุดของ {{ block.house.house_name }}</h2>
+        </div>
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>เวลา</th>
+                    <th>อุปกรณ์</th>
+                    <th>ประเภท</th>
+                    <th>คำสั่ง</th>
+                    <th>สถานะ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% if block.latest_commands %}
+
+                    {% for command in block.latest_commands %}
+
+                    <tr>
+                        <td>{{ command.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        <td>{{ command.device.device_name if command.device else "-" }}</td>
+                        <td>{{ command.device.device_type if command.device else "-" }}</td>
+
+                        <td>
+                            {% if command.command == "ON" %}
+                                <span class="status active-status">เปิด</span>
+                            {% elif command.command == "OFF" %}
+                                <span class="status warning-status">ปิด</span>
+                            {% else %}
+                                {{ command.command }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if command.status == "รอดำเนินการ" %}
+                                <span class="status warning-status">รอดำเนินการ</span>
+                            {% elif command.status == "สำเร็จ" %}
+                                <span class="status active-status">สำเร็จ</span>
+                            {% else %}
+                                <span class="status offline-status">{{ command.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-text">
+                            ยังไม่มีคำสั่งอุปกรณ์ของโรงเรือนนี้
+                        </td>
+                    </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+<div class="big-card">
+    <div class="empty-text">
+        ฟาร์มนี้ยังไม่มีโรงเรือน
+    </div>
+</div>
+
+{% endif %}
+
+
+<script>
+    const chartInstances = {};
+
+    async function loadChart(canvas) {
+        const deviceId = canvas.dataset.deviceId;
+        const userId = canvas.dataset.userId;
+
+        if (!deviceId || !userId) {
+            return;
+        }
+
+        const response = await fetch(`/user/chart/device/${userId}/${deviceId}`);
+        const data = await response.json();
+
+        if (!data.success) {
+            return;
+        }
+
+        const chartId = canvas.id;
+        const context = canvas.getContext("2d");
+
+        if (chartInstances[chartId]) {
+            chartInstances[chartId].data.labels = data.labels;
+            chartInstances[chartId].data.datasets[0].data = data.values;
+            chartInstances[chartId].data.datasets[0].label = data.device_name;
+            chartInstances[chartId].update();
+            return;
+        }
+
+        chartInstances[chartId] = new Chart(context, {
+            type: "line",
+            data: {
+                labels: data.labels,
+                datasets: [
+                    {
+                        label: data.device_name,
+                        data: data.values,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                animation: false,
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+    }
+
+    function loadAllCharts() {
+        const canvases = document.querySelectorAll("canvas[data-device-id]");
+
+        canvases.forEach(function(canvas) {
+            loadChart(canvas);
+        });
+    }
+
+    loadAllCharts();
+
+    setInterval(function() {
+        loadAllCharts();
+    }, 10000);
+
+    setTimeout(function(){
+        window.location.reload();
+    }, 60000);
+</script>
+
+{% endblock %}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Farm</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <div class="sidebar">
+
+        <div class="logo">
+            MY FARM
+        </div>
+
+        <div class="sidebar-subtitle">
+            ระบบฟาร์มของฉัน
+        </div>
+
+        <div class="menu">
+
+            <div class="menu-group-title">Dashboard</div>
+
+            <a href="/user/dashboard/{{ user.id }}"
+               class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                Dashboard ฟาร์ม
+            </a>
+
+            <div class="menu-group-title">IoT</div>
+
+            <a href="/user/devices/{{ user.id }}"
+               class="menu-item {% if active_page == 'devices' %}active{% endif %}">
+                อุปกรณ์ IoT
+            </a>
+
+            <a href="/user/sensor-logs/{{ user.id }}"
+               class="menu-item {% if active_page == 'sensor_logs' %}active{% endif %}">
+                Sensor Logs
+            </a>
+
+            <a href="/user/alerts/{{ user.id }}"
+               class="menu-item {% if active_page == 'alerts' %}active{% endif %}">
+                แจ้งเตือน
+            </a>
+
+            <a href="/user/automation/{{ user.id }}"
+               class="menu-item {% if active_page == 'automation' %}active{% endif %}">
+                Automation
+            </a>
+
+            <a href="/user/schedules/{{ user.id }}"
+               class="menu-item {% if active_page == 'schedules' %}active{% endif %}">
+                ตารางเวลาอุปกรณ์
+            </a>
+
+            <a href="/user/commands/{{ user.id }}"
+               class="menu-item {% if active_page == 'commands' %}active{% endif %}">
+                คำสั่งอุปกรณ์
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <div class="page-title">
+                    {% block page_title %}
+                    Smart Farm
+                    {% endblock %}
+                </div>
+
+                <div class="page-subtitle">
+                    {% block page_subtitle %}
+                    ระบบจัดการฟาร์มอัจฉริยะ
+                    {% endblock %}
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="user-badge">
+                    {{ user.display_name }}
+                </div>
+
+                <a href="/" class="logout-btn">
+                    ออกจากระบบ
+                </a>
+
+            </div>
+
+        </div>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

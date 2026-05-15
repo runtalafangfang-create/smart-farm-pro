@@ -1,0 +1,58 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+รายละเอียดลูกค้า
+{% endblock %}
+
+{% block page_subtitle %}
+ดูข้อมูลลูกค้าและฟาร์มที่เกี่ยวข้อง
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <h2>{{ customer.customer_name }}</h2>
+
+    <div class="settings-list">
+
+        <div class="setting-row">
+            <strong>รหัสลูกค้า</strong>
+            <span>{{ customer.customer_code }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ชื่อฟาร์มหลัก</strong>
+            <span>{{ customer.farm_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>เบอร์โทร</strong>
+            <span>{{ customer.phone }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>จังหวัด</strong>
+            <span>{{ customer.province }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>สถานะ</strong>
+            <span>{{ customer.status }}</span>
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="/owner/customers/edit/{{ customer.id }}" class="primary-btn link-btn">
+        แก้ไขลูกค้า
+    </a>
+
+    <a href="/owner/customers" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

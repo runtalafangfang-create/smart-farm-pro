@@ -1,0 +1,66 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+แก้ไขลูกค้า
+{% endblock %}
+
+{% block page_subtitle %}
+แก้ไขข้อมูลลูกค้าในระบบ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <form method="post" action="/owner/customers/update/{{ customer.id }}" class="form-grid">
+
+        <div>
+            <label>รหัสลูกค้า</label>
+            <input type="text" name="customer_code" value="{{ customer.customer_code }}" required>
+        </div>
+
+        <div>
+            <label>ชื่อลูกค้า</label>
+            <input type="text" name="customer_name" value="{{ customer.customer_name }}" required>
+        </div>
+
+        <div>
+            <label>ชื่อฟาร์มหลัก</label>
+            <input type="text" name="farm_name" value="{{ customer.farm_name }}" required>
+        </div>
+
+        <div>
+            <label>เบอร์โทร</label>
+            <input type="text" name="phone" value="{{ customer.phone }}">
+        </div>
+
+        <div>
+            <label>จังหวัด</label>
+            <input type="text" name="province" value="{{ customer.province }}">
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน" {% if customer.status == "ใช้งาน" %}selected{% endif %}>ใช้งาน</option>
+                <option value="พักใช้งาน" {% if customer.status == "พักใช้งาน" %}selected{% endif %}>พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกการแก้ไข
+            </button>
+        </div>
+
+    </form>
+
+    <br>
+
+    <a href="/owner/customers" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

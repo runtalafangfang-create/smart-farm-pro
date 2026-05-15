@@ -1,0 +1,184 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+จัดการโรงเรือน
+{% endblock %}
+
+{% block page_subtitle %}
+เพิ่ม แก้ไข และจัดการโรงเรือนทั้งหมด
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มโรงเรือนใหม่</h2>
+    </div>
+
+    {% if farms %}
+
+    <form method="post" action="/owner/houses/add" class="form-grid">
+
+        <div>
+            <label>รหัสโรงเรือน</label>
+            <input type="text" name="house_code" placeholder="เช่น H001" required>
+        </div>
+
+        <div>
+            <label>ชื่อโรงเรือน</label>
+            <input type="text" name="house_name" placeholder="เช่น โรงเรือน 1" required>
+        </div>
+
+        <div>
+            <label>ฟาร์มที่สังกัด</label>
+            <select name="farm_id" required>
+                {% for farm in farms %}
+                <option value="{{ farm.id }}">
+                    {{ farm.farm_name }} - {{ farm.customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>ความกว้าง</label>
+            <input type="number" name="width" value="0" min="0">
+        </div>
+
+        <div>
+            <label>ความยาว</label>
+            <input type="number" name="length" value="0" min="0">
+        </div>
+
+        <div>
+            <label>ความจุไก่</label>
+            <input type="number" name="chicken_capacity" value="0" min="0">
+        </div>
+
+        <div>
+            <label>ประเภทโรงเรือน</label>
+            <select name="house_type">
+                <option value="">ไม่ระบุ</option>
+                <option value="เปิด">โรงเรือนเปิด</option>
+                <option value="ปิด">โรงเรือนปิด</option>
+                <option value="EVAP">โรงเรือน EVAP</option>
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน">ใช้งาน</option>
+                <option value="พักใช้งาน">พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกโรงเรือน
+            </button>
+        </div>
+
+    </form>
+
+    {% else %}
+
+    <div class="warning-box">
+        กรุณาเพิ่มฟาร์มก่อน จึงจะสามารถเพิ่มโรงเรือนได้
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>รายการโรงเรือนทั้งหมด</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>รหัสโรงเรือน</th>
+                <th>ชื่อโรงเรือน</th>
+                <th>ฟาร์ม</th>
+                <th>ลูกค้า</th>
+                <th>ขนาด</th>
+                <th>ความจุไก่</th>
+                <th>ประเภท</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if houses %}
+
+                {% for house in houses %}
+
+                <tr>
+                    <td>{{ house.house_code }}</td>
+                    <td>{{ house.house_name }}</td>
+                    <td>{{ house.farm.farm_name }}</td>
+                    <td>{{ house.farm.customer.customer_name }}</td>
+                    <td>{{ house.width }} x {{ house.length }}</td>
+                    <td>{{ house.chicken_capacity }}</td>
+                    <td>{{ house.house_type }}</td>
+
+                    <td>
+                        {% if house.status == "ใช้งาน" %}
+                            <span class="status active-status">ใช้งาน</span>
+                        {% else %}
+                            <span class="status pause-status">พักใช้งาน</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <a href="/owner/houses/view/{{ house.id }}"
+                           class="small-btn link-btn">
+                            ดู
+                        </a>
+
+                        <a href="/owner/houses/edit/{{ house.id }}"
+                           class="small-btn edit link-btn">
+                            แก้ไข
+                        </a>
+
+                        <form method="post"
+                              action="/owner/houses/delete/{{ house.id }}"
+                              class="inline-form">
+
+                            <button class="small-btn danger" type="submit">
+                                ลบ
+                            </button>
+
+                        </form>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="9" class="empty-text">
+                        ยังไม่มีข้อมูลโรงเรือน
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

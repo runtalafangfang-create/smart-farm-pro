@@ -1,0 +1,82 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+แก้ไขฟาร์ม
+{% endblock %}
+
+{% block page_subtitle %}
+แก้ไขข้อมูลฟาร์มในระบบ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <form method="post" action="/owner/farms/update/{{ farm.id }}" class="form-grid">
+
+        <div>
+            <label>รหัสฟาร์ม</label>
+            <input type="text" name="farm_code" value="{{ farm.farm_code }}" required>
+        </div>
+
+        <div>
+            <label>ชื่อฟาร์ม</label>
+            <input type="text" name="farm_name" value="{{ farm.farm_name }}" required>
+        </div>
+
+        <div>
+            <label>เจ้าของฟาร์ม / ลูกค้า</label>
+            <select name="customer_id" required>
+                {% for customer in customers %}
+                <option value="{{ customer.id }}" {% if farm.customer_id == customer.id %}selected{% endif %}>
+                    {{ customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>จังหวัด</label>
+            <input type="text" name="province" value="{{ farm.province }}">
+        </div>
+
+        <div>
+            <label>อำเภอ</label>
+            <input type="text" name="district" value="{{ farm.district }}">
+        </div>
+
+        <div>
+            <label>จำนวนโรงเรือน</label>
+            <input type="number" name="house_count" value="{{ farm.house_count }}" min="0">
+        </div>
+
+        <div>
+            <label>ความจุไก่ทั้งหมด</label>
+            <input type="number" name="chicken_capacity" value="{{ farm.chicken_capacity }}" min="0">
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน" {% if farm.status == "ใช้งาน" %}selected{% endif %}>ใช้งาน</option>
+                <option value="พักใช้งาน" {% if farm.status == "พักใช้งาน" %}selected{% endif %}>พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกการแก้ไข
+            </button>
+        </div>
+
+    </form>
+
+    <br>
+
+    <a href="/owner/farms" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+จัดการลูกค้า
+{% endblock %}
+
+{% block page_subtitle %}
+เพิ่ม แก้ไข และจัดการลูกค้าในระบบ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มลูกค้าใหม่</h2>
+    </div>
+
+    <form method="post" action="/owner/customers/add" class="form-grid">
+
+        <div>
+            <label>รหัสลูกค้า</label>
+            <input type="text" name="customer_code" placeholder="เช่น C001" required>
+        </div>
+
+        <div>
+            <label>ชื่อลูกค้า</label>
+            <input type="text" name="customer_name" placeholder="ชื่อลูกค้า" required>
+        </div>
+
+        <div>
+            <label>ชื่อฟาร์มหลัก</label>
+            <input type="text" name="farm_name" placeholder="ชื่อฟาร์ม" required>
+        </div>
+
+        <div>
+            <label>เบอร์โทร</label>
+            <input type="text" name="phone" placeholder="เบอร์โทร">
+        </div>
+
+        <div>
+            <label>จังหวัด</label>
+            <input type="text" name="province" placeholder="จังหวัด">
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน">ใช้งาน</option>
+                <option value="พักใช้งาน">พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกลูกค้า
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>รายการลูกค้าทั้งหมด</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>รหัสลูกค้า</th>
+                <th>ชื่อลูกค้า</th>
+                <th>ชื่อฟาร์ม</th>
+                <th>เบอร์โทร</th>
+                <th>จังหวัด</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if customers %}
+
+                {% for customer in customers %}
+
+                <tr>
+
+                    <td>{{ customer.customer_code }}</td>
+
+                    <td>{{ customer.customer_name }}</td>
+
+                    <td>{{ customer.farm_name }}</td>
+
+                    <td>{{ customer.phone }}</td>
+
+                    <td>{{ customer.province }}</td>
+
+                    <td>
+                        {% if customer.status == "ใช้งาน" %}
+                            <span class="status active-status">
+                                ใช้งาน
+                            </span>
+                        {% else %}
+                            <span class="status pause-status">
+                                พักใช้งาน
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <a href="/owner/customers/view/{{ customer.id }}"
+                           class="small-btn link-btn">
+                            ดู
+                        </a>
+
+                        <a href="/owner/customers/edit/{{ customer.id }}"
+                           class="small-btn edit link-btn">
+                            แก้ไข
+                        </a>
+
+                        <form method="post"
+                              action="/owner/customers/delete/{{ customer.id }}"
+                              class="inline-form">
+
+                            <button class="small-btn danger" type="submit">
+                                ลบ
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+
+                    <td colspan="7" class="empty-text">
+                        ยังไม่มีข้อมูลลูกค้า
+                    </td>
+
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

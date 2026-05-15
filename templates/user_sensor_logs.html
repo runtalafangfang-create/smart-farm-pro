@@ -1,0 +1,67 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+Sensor Logs ของฉัน
+{% endblock %}
+
+{% block page_subtitle %}
+ข้อมูลย้อนหลังจากอุปกรณ์ในฟาร์มของคุณ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>ข้อมูล Sensor ล่าสุด</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>เวลา</th>
+                <th>รหัสอุปกรณ์</th>
+                <th>ชื่ออุปกรณ์</th>
+                <th>ประเภท</th>
+                <th>โรงเรือน</th>
+                <th>ค่า</th>
+                <th>หน่วย</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if logs %}
+
+                {% for log in logs %}
+
+                <tr>
+                    <td>{{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                    <td>{{ log.device.device_code }}</td>
+                    <td>{{ log.device.device_name }}</td>
+                    <td>{{ log.device.device_type }}</td>
+                    <td>{{ log.device.house.house_name }}</td>
+                    <td>{{ log.value }}</td>
+                    <td>{{ log.unit }}</td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-text">
+                        ยังไม่มีข้อมูล Sensor
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

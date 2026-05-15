@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm Owner</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <div class="sidebar">
+
+        <div class="logo">
+            SMART FARM
+        </div>
+
+        <div class="sidebar-subtitle">
+            ระบบเจ้าของแพลตฟอร์ม
+        </div>
+
+        <div class="menu">
+
+            <div class="menu-group-title">Dashboard</div>
+
+            <a href="/owner/dashboard"
+               class="menu-item {% if active_page == 'dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+
+            <div class="menu-group-title">จัดการระบบ</div>
+
+            <a href="/owner/customers"
+               class="menu-item {% if active_page == 'customers' %}active{% endif %}">
+                ลูกค้า
+            </a>
+
+            <a href="/owner/farms"
+               class="menu-item {% if active_page == 'farms' %}active{% endif %}">
+                ฟาร์ม
+            </a>
+
+            <a href="/owner/houses"
+               class="menu-item {% if active_page == 'houses' %}active{% endif %}">
+                โรงเรือน
+            </a>
+
+            <a href="/owner/users"
+               class="menu-item {% if active_page == 'users' %}active{% endif %}">
+                ผู้ใช้งาน
+            </a>
+
+            <div class="menu-group-title">IoT</div>
+
+            <a href="/owner/devices"
+               class="menu-item {% if active_page == 'devices' %}active{% endif %}">
+                อุปกรณ์ IoT
+            </a>
+
+            <a href="/owner/sensor-logs"
+               class="menu-item {% if active_page == 'sensor_logs' %}active{% endif %}">
+                Sensor Logs
+            </a>
+
+            <a href="/owner/alerts"
+               class="menu-item {% if active_page == 'alerts' %}active{% endif %}">
+                แจ้งเตือน
+            </a>
+
+            <a href="/owner/automation"
+               class="menu-item {% if active_page == 'automation' %}active{% endif %}">
+                Automation
+            </a>
+
+            <a href="/owner/schedules"
+               class="menu-item {% if active_page == 'schedules' %}active{% endif %}">
+                ตารางเวลาอุปกรณ์
+            </a>
+
+            <a href="/owner/commands"
+               class="menu-item {% if active_page == 'commands' %}active{% endif %}">
+                คำสั่งอุปกรณ์
+            </a>
+
+            <div class="menu-group-title">ระบบ</div>
+
+            <a href="/owner/settings"
+               class="menu-item {% if active_page == 'settings' %}active{% endif %}">
+                ตั้งค่า
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <div class="page-title">
+                    {% block page_title %}
+                    Smart Farm
+                    {% endblock %}
+                </div>
+
+                <div class="page-subtitle">
+                    {% block page_subtitle %}
+                    ระบบจัดการฟาร์มอัจฉริยะ
+                    {% endblock %}
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="user-badge">
+                    {{ name }}
+                </div>
+
+                <a href="/" class="logout-btn">
+                    ออกจากระบบ
+                </a>
+
+            </div>
+
+        </div>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

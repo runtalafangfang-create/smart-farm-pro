@@ -1,0 +1,65 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+รายละเอียดอุปกรณ์ IoT
+{% endblock %}
+
+{% block page_subtitle %}
+ดูข้อมูลอุปกรณ์ของฟาร์มคุณ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <h2>{{ device.device_name }}</h2>
+
+    <div class="settings-list">
+
+        <div class="setting-row">
+            <strong>รหัสอุปกรณ์</strong>
+            <span>{{ device.device_code }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ประเภทอุปกรณ์</strong>
+            <span>{{ device.device_type }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>โรงเรือน</strong>
+            <span>{{ device.house.house_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ฟาร์ม</strong>
+            <span>{{ device.house.farm.farm_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ค่าล่าสุด</strong>
+            <span>{{ device.latest_value }} {{ device.unit }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>สถานะ</strong>
+            <span>{{ device.status }}</span>
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="/user/devices/edit/{{ user.id }}/{{ device.id }}"
+       class="primary-btn link-btn">
+        แก้ไขอุปกรณ์
+    </a>
+
+    <a href="/user/devices/{{ user.id }}"
+       class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เข้าสู่ระบบ</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="login-container">
+
+    <div class="login-box">
+
+        <h1>SMART FARM</h1>
+
+        <p class="subtitle">
+            ระบบจัดการฟาร์มไก่เนื้อ
+        </p>
+
+        {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="/login">
+
+            <label>
+                ชื่อผู้ใช้
+            </label>
+
+            <input
+                type="text"
+                name="username"
+                placeholder="กรอกชื่อผู้ใช้"
+                required
+            >
+
+            <label>
+                รหัสผ่าน
+            </label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="กรอกรหัสผ่าน"
+                required
+            >
+
+            <button type="submit">
+                เข้าสู่ระบบ
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

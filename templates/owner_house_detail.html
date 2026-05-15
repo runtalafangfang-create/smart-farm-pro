@@ -1,0 +1,73 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+รายละเอียดโรงเรือน
+{% endblock %}
+
+{% block page_subtitle %}
+ดูข้อมูลโรงเรือนและฟาร์มที่เกี่ยวข้อง
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <h2>{{ house.house_name }}</h2>
+
+    <div class="settings-list">
+
+        <div class="setting-row">
+            <strong>รหัสโรงเรือน</strong>
+            <span>{{ house.house_code }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ฟาร์ม</strong>
+            <span>{{ house.farm.farm_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ลูกค้า</strong>
+            <span>{{ house.farm.customer.customer_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ความกว้าง</strong>
+            <span>{{ house.width }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ความยาว</strong>
+            <span>{{ house.length }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ความจุไก่</strong>
+            <span>{{ house.chicken_capacity }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ประเภทโรงเรือน</strong>
+            <span>{{ house.house_type }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>สถานะ</strong>
+            <span>{{ house.status }}</span>
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="/owner/houses/edit/{{ house.id }}" class="primary-btn link-btn">
+        แก้ไขโรงเรือน
+    </a>
+
+    <a href="/owner/houses" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

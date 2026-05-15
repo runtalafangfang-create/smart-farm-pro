@@ -1,0 +1,74 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+แจ้งเตือนฟาร์มของฉัน
+{% endblock %}
+
+{% block page_subtitle %}
+แจ้งเตือนจากอุปกรณ์ IoT ในฟาร์มของคุณ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>รายการแจ้งเตือน</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>เวลา</th>
+                <th>ประเภท</th>
+                <th>ข้อความ</th>
+                <th>อุปกรณ์</th>
+                <th>โรงเรือน</th>
+                <th>ค่า</th>
+                <th>สถานะ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if alerts %}
+
+                {% for alert in alerts %}
+
+                <tr>
+                    <td>{{ alert.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                    <td>{{ alert.alert_type }}</td>
+                    <td>{{ alert.message }}</td>
+                    <td>{{ alert.device.device_name }}</td>
+                    <td>{{ alert.device.house.house_name }}</td>
+                    <td>{{ alert.value }} {{ alert.unit }}</td>
+
+                    <td>
+                        {% if alert.status == "ยังไม่อ่าน" %}
+                            <span class="status offline-status">ยังไม่อ่าน</span>
+                        {% else %}
+                            <span class="status active-status">อ่านแล้ว</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-text">
+                        ยังไม่มีแจ้งเตือน
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

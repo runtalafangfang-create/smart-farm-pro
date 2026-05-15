@@ -1,0 +1,237 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+คำสั่งอุปกรณ์
+{% endblock %}
+
+{% block page_subtitle %}
+ตรวจสอบคำสั่งอุปกรณ์แยกตามโรงเรือน
+{% endblock %}
+
+{% block content %}
+
+<div class="summary-grid">
+
+    <div class="summary-card">
+        <div class="summary-title">
+            คำสั่งทั้งหมด
+        </div>
+
+        <div class="summary-value">
+            {{ total_commands }}
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-title">
+            รอดำเนินการ
+        </div>
+
+        <div class="summary-value">
+            {{ pending_commands }}
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-title">
+            สำเร็จแล้ว
+        </div>
+
+        <div class="summary-value">
+            {{ success_commands }}
+        </div>
+    </div>
+
+</div>
+
+
+{% for block in house_blocks %}
+
+<div class="big-card">
+
+    <div class="section-header">
+
+        <div>
+
+            <h2>
+                {{ block.house.house_name }}
+            </h2>
+
+            <p class="section-subtitle">
+
+                ฟาร์ม:
+                {{ block.farm.farm_name if block.farm else "-" }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-title">
+                คำสั่งทั้งหมด
+            </div>
+
+            <div class="summary-value">
+                {{ block.total_commands }}
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-title">
+                รอดำเนินการ
+            </div>
+
+            <div class="summary-value">
+                {{ block.pending_commands }}
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-title">
+                สำเร็จแล้ว
+            </div>
+
+            <div class="summary-value">
+                {{ block.success_commands }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <table class="data-table">
+
+        <thead>
+
+            <tr>
+                <th>เวลา</th>
+                <th>อุปกรณ์</th>
+                <th>ประเภท</th>
+                <th>คำสั่ง</th>
+                <th>สถานะ</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% if block.commands %}
+
+                {% for command in block.commands %}
+
+                <tr>
+
+                    <td>
+
+                        {% if command.created_at %}
+                            {{ command.created_at.strftime('%d/%m/%Y %H:%M:%S') }}
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if command.device %}
+
+                            {{ command.device.device_name }}
+
+                            <br>
+
+                            <span class="table-sub-text">
+                                {{ command.device.device_code }}
+                            </span>
+
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if command.device %}
+                            {{ command.device.device_type }}
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if command.command == "ON" %}
+
+                            <span class="status active-status">
+                                เปิด
+                            </span>
+
+                        {% elif command.command == "OFF" %}
+
+                            <span class="status warning-status">
+                                ปิด
+                            </span>
+
+                        {% else %}
+
+                            {{ command.command }}
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if command.status == "รอดำเนินการ" %}
+
+                            <span class="status warning-status">
+                                รอดำเนินการ
+                            </span>
+
+                        {% elif command.status == "สำเร็จ" %}
+
+                            <span class="status active-status">
+                                สำเร็จ
+                            </span>
+
+                        {% else %}
+
+                            <span class="status offline-status">
+                                {{ command.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+
+                    <td colspan="5" class="empty-text">
+                        โรงเรือนนี้ยังไม่มีคำสั่งอุปกรณ์
+                    </td>
+
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}

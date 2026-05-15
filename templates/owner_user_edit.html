@@ -1,0 +1,83 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+แก้ไขผู้ใช้งาน
+{% endblock %}
+
+{% block page_subtitle %}
+เปลี่ยนข้อมูลบัญชี รหัสผ่าน สิทธิ์ และฟาร์มที่รับผิดชอบ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <form method="post" action="/owner/users/update/{{ app_user.id }}" class="form-grid">
+
+        <div>
+            <label>ชื่อผู้ใช้</label>
+            <input type="text" name="username" value="{{ app_user.username }}" required>
+        </div>
+
+        <div>
+            <label>รหัสผ่านใหม่</label>
+            <input type="text" name="password" placeholder="เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน">
+        </div>
+
+        <div>
+            <label>ชื่อแสดงผล</label>
+            <input type="text" name="display_name" value="{{ app_user.display_name }}" required>
+        </div>
+
+        <div>
+            <label>ฟาร์มที่รับผิดชอบ</label>
+            <select name="farm_id" required>
+                {% for farm in farms %}
+                <option value="{{ farm.id }}" {% if app_user.farm_id == farm.id %}selected{% endif %}>
+                    {{ farm.farm_name }} - {{ farm.customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>สิทธิ์</label>
+            <select name="role">
+                <option value="farm_user" {% if app_user.role == "farm_user" %}selected{% endif %}>
+                    ผู้ใช้งานฟาร์ม
+                </option>
+                <option value="farm_manager" {% if app_user.role == "farm_manager" %}selected{% endif %}>
+                    ผู้จัดการฟาร์ม
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน" {% if app_user.status == "ใช้งาน" %}selected{% endif %}>
+                    ใช้งาน
+                </option>
+                <option value="พักใช้งาน" {% if app_user.status == "พักใช้งาน" %}selected{% endif %}>
+                    พักใช้งาน
+                </option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกการแก้ไข
+            </button>
+        </div>
+
+    </form>
+
+    <br>
+
+    <a href="/owner/users" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

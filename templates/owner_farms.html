@@ -1,0 +1,177 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+จัดการฟาร์ม
+{% endblock %}
+
+{% block page_subtitle %}
+เพิ่ม แก้ไข และจัดการฟาร์มทั้งหมด
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มฟาร์มใหม่</h2>
+    </div>
+
+    {% if customers %}
+
+    <form method="post" action="/owner/farms/add" class="form-grid">
+
+        <div>
+            <label>รหัสฟาร์ม</label>
+            <input type="text" name="farm_code" placeholder="เช่น F001" required>
+        </div>
+
+        <div>
+            <label>ชื่อฟาร์ม</label>
+            <input type="text" name="farm_name" placeholder="ชื่อฟาร์ม" required>
+        </div>
+
+        <div>
+            <label>เจ้าของฟาร์ม / ลูกค้า</label>
+            <select name="customer_id" required>
+                {% for customer in customers %}
+                <option value="{{ customer.id }}">
+                    {{ customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>จังหวัด</label>
+            <input type="text" name="province" placeholder="จังหวัด">
+        </div>
+
+        <div>
+            <label>อำเภอ</label>
+            <input type="text" name="district" placeholder="อำเภอ">
+        </div>
+
+        <div>
+            <label>จำนวนโรงเรือน</label>
+            <input type="number" name="house_count" value="0" min="0">
+        </div>
+
+        <div>
+            <label>ความจุไก่ทั้งหมด</label>
+            <input type="number" name="chicken_capacity" value="0" min="0">
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน">ใช้งาน</option>
+                <option value="พักใช้งาน">พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกฟาร์ม
+            </button>
+        </div>
+
+    </form>
+
+    {% else %}
+
+    <div class="warning-box">
+        กรุณาเพิ่มลูกค้าก่อน จึงจะสามารถเพิ่มฟาร์มได้
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>รายการฟาร์มทั้งหมด</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>รหัสฟาร์ม</th>
+                <th>ชื่อฟาร์ม</th>
+                <th>เจ้าของฟาร์ม</th>
+                <th>จังหวัด</th>
+                <th>โรงเรือน</th>
+                <th>ความจุไก่</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if farms %}
+
+                {% for farm in farms %}
+
+                <tr>
+                    <td>{{ farm.farm_code }}</td>
+                    <td>{{ farm.farm_name }}</td>
+                    <td>{{ farm.customer.customer_name }}</td>
+                    <td>{{ farm.province }}</td>
+                    <td>{{ farm.house_count }}</td>
+                    <td>{{ farm.chicken_capacity }}</td>
+
+                    <td>
+                        {% if farm.status == "ใช้งาน" %}
+                            <span class="status active-status">ใช้งาน</span>
+                        {% else %}
+                            <span class="status pause-status">พักใช้งาน</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <a href="/owner/farms/view/{{ farm.id }}"
+                           class="small-btn link-btn">
+                            ดู
+                        </a>
+
+                        <a href="/owner/farms/edit/{{ farm.id }}"
+                           class="small-btn edit link-btn">
+                            แก้ไข
+                        </a>
+
+                        <form method="post"
+                              action="/owner/farms/delete/{{ farm.id }}"
+                              class="inline-form">
+
+                            <button class="small-btn danger" type="submit">
+                                ลบ
+                            </button>
+
+                        </form>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty-text">
+                        ยังไม่มีข้อมูลฟาร์ม
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+รายละเอียดฟาร์ม
+{% endblock %}
+
+{% block page_subtitle %}
+ดูข้อมูลฟาร์มและข้อมูลที่เกี่ยวข้อง
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <h2>{{ farm.farm_name }}</h2>
+
+    <div class="settings-list">
+
+        <div class="setting-row">
+            <strong>รหัสฟาร์ม</strong>
+            <span>{{ farm.farm_code }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>เจ้าของฟาร์ม</strong>
+            <span>{{ farm.customer.customer_name }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>จังหวัด</strong>
+            <span>{{ farm.province }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>อำเภอ</strong>
+            <span>{{ farm.district }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>จำนวนโรงเรือน</strong>
+            <span>{{ farm.house_count }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>ความจุไก่ทั้งหมด</strong>
+            <span>{{ farm.chicken_capacity }}</span>
+        </div>
+
+        <div class="setting-row">
+            <strong>สถานะ</strong>
+            <span>{{ farm.status }}</span>
+        </div>
+
+    </div>
+
+    <br>
+
+    <a href="/owner/farms/edit/{{ farm.id }}" class="primary-btn link-btn">
+        แก้ไขฟาร์ม
+    </a>
+
+    <a href="/owner/farms" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}

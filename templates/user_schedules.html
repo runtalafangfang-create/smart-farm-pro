@@ -1,0 +1,191 @@
+{% extends "user_base.html" %}
+
+{% block page_title %}
+ตารางเวลาอุปกรณ์
+{% endblock %}
+
+{% block page_subtitle %}
+ตั้งเวลาเปิด/ปิดอุปกรณ์ในฟาร์ม
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>เพิ่มตารางเวลา</h2>
+
+        <form method="post" action="/user/schedules/run/{{ user.id }}">
+            <button type="submit" class="secondary-btn">
+                รัน Schedule ตอนนี้
+            </button>
+        </form>
+    </div>
+
+    <form method="post" action="/user/schedules/add/{{ user.id }}" class="form-grid">
+
+        <div>
+            <label>ชื่อตารางเวลา</label>
+            <input type="text" name="schedule_name" placeholder="เช่น เปิดไฟตอนเย็น" required>
+        </div>
+
+        <div>
+            <label>อุปกรณ์</label>
+            <select name="device_id" required>
+                {% for device in devices %}
+                <option value="{{ device.id }}">
+                    {{ device.device_name }}
+                    {% if device.house %}
+                        | {{ device.house.house_name }}
+                    {% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>คำสั่ง</label>
+            <select name="command" required>
+                <option value="ON">เปิด</option>
+                <option value="OFF">ปิด</option>
+            </select>
+        </div>
+
+        <div>
+            <label>รูปแบบเวลา</label>
+            <select name="schedule_type" required>
+                <option value="daily">รายวัน</option>
+                <option value="interval">ทุกกี่นาที</option>
+            </select>
+        </div>
+
+        <div>
+            <label>เวลารายวัน</label>
+            <input type="time" name="run_time">
+        </div>
+
+        <div>
+            <label>ทุกกี่นาที</label>
+            <input type="number" name="interval_minutes" value="0" min="0">
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="เปิดใช้งาน">เปิดใช้งาน</option>
+                <option value="ปิดใช้งาน">ปิดใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกตารางเวลา
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>รายการตารางเวลา</h2>
+    </div>
+
+    <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>ชื่อ</th>
+                <th>โรงเรือน</th>
+                <th>อุปกรณ์</th>
+                <th>คำสั่ง</th>
+                <th>รูปแบบ</th>
+                <th>เวลารัน</th>
+                <th>รันล่าสุด</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if schedules %}
+
+                {% for schedule in schedules %}
+
+                <tr>
+                    <td>{{ schedule.schedule_name }}</td>
+                    <td>{{ schedule.house.house_name if schedule.house else "-" }}</td>
+                    <td>{{ schedule.device.device_name if schedule.device else "-" }}</td>
+
+                    <td>
+                        {% if schedule.command == "ON" %}
+                            <span class="status active-status">เปิด</span>
+                        {% else %}
+                            <span class="status warning-status">ปิด</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if schedule.schedule_type == "daily" %}
+                            รายวัน
+                        {% else %}
+                            ทุก {{ schedule.interval_minutes }} นาที
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if schedule.schedule_type == "daily" %}
+                            {{ schedule.run_time }}
+                        {% else %}
+                            ทุก {{ schedule.interval_minutes }} นาที
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if schedule.last_run_at %}
+                            {{ schedule.last_run_at.strftime('%d/%m/%Y %H:%M:%S') }}
+                        {% else %}
+                            ยังไม่เคยรัน
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if schedule.status == "เปิดใช้งาน" %}
+                            <span class="status active-status">เปิดใช้งาน</span>
+                        {% else %}
+                            <span class="status warning-status">ปิดใช้งาน</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="post" action="/user/schedules/delete/{{ user.id }}/{{ schedule.id }}" class="inline-form">
+                            <button type="submit" class="small-btn danger">
+                                ลบ
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="9" class="empty-text">
+                        ยังไม่มีตารางเวลา
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

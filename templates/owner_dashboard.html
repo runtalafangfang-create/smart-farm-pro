@@ -1,0 +1,143 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+Dashboard เจ้าของระบบ
+{% endblock %}
+
+{% block page_subtitle %}
+ภาพรวมระบบทั้งหมดของ Smart Farm
+{% endblock %}
+
+{% block content %}
+
+<div class="card-grid">
+
+    <div class="dashboard-card">
+        <h3>ลูกค้าทั้งหมด</h3>
+        <div class="card-number">{{ customers_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>ฟาร์มทั้งหมด</h3>
+        <div class="card-number">{{ farms_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>โรงเรือนทั้งหมด</h3>
+        <div class="card-number">{{ houses_count }}</div>
+    </div>
+
+</div>
+
+
+<div class="card-grid">
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ IoT ทั้งหมด</h3>
+        <div class="card-number">{{ devices_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ออนไลน์</h3>
+        <div class="card-number">{{ online_devices_count }}</div>
+        <div class="card-text">ติดต่อระบบภายในเวลาที่กำหนด</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ออฟไลน์</h3>
+        <div class="card-number">{{ offline_devices_count }}</div>
+        <div class="card-text">ไม่พบการติดต่อจากอุปกรณ์</div>
+    </div>
+
+</div>
+
+
+<div class="card-grid">
+
+    <div class="dashboard-card">
+        <h3>อุปกรณ์ซ่อมบำรุง</h3>
+        <div class="card-number">{{ maintenance_devices_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>ผู้ใช้งานทั้งหมด</h3>
+        <div class="card-number">{{ users_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Sensor Logs</h3>
+        <div class="card-number">{{ sensor_logs_count }}</div>
+    </div>
+
+</div>
+
+
+<div class="card-grid">
+
+    <div class="dashboard-card">
+        <h3>แจ้งเตือนทั้งหมด</h3>
+        <div class="card-number">{{ alerts_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>แจ้งเตือนยังไม่อ่าน</h3>
+        <div class="card-number">{{ unread_alerts_count }}</div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>สถานะระบบ</h3>
+
+        {% if offline_devices_count > 0 %}
+            <div class="card-text">มีอุปกรณ์ออฟไลน์</div>
+        {% else %}
+            <div class="card-text">ระบบทำงานปกติ</div>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>ภาพรวมสถานะอุปกรณ์</h2>
+
+        <a href="/owner/devices" class="btn-primary">
+            ดูอุปกรณ์ทั้งหมด
+        </a>
+    </div>
+
+    <p>
+        ระบบจะตรวจสอบสถานะอุปกรณ์จากเวลาล่าสุดที่ ESP32 ติดต่อเข้ามา
+        หากอุปกรณ์ไม่ส่งข้อมูลหรือไม่ดึงคำสั่งภายในเวลาที่กำหนด
+        ระบบจะแสดงสถานะเป็นออฟไลน์
+    </p>
+
+</div>
+
+
+<div class="big-card">
+
+    <div class="section-header">
+        <h2>ระบบเจ้าของระบบ</h2>
+
+        <a href="/owner/alerts" class="btn-primary">
+            ดูแจ้งเตือน
+        </a>
+    </div>
+
+    <p>
+        ระบบรองรับโครงสร้างหลักแล้ว:
+        ลูกค้า → ฟาร์ม → โรงเรือน → อุปกรณ์ IoT → ผู้ใช้งาน → Sensor Logs → Alerts → Automation → Device Commands
+    </p>
+
+</div>
+
+
+<script>
+    setTimeout(function () {
+        window.location.reload();
+    }, 10000);
+</script>
+
+{% endblock %}

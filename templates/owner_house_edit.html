@@ -1,0 +1,87 @@
+{% extends "owner_base.html" %}
+
+{% block page_title %}
+แก้ไขโรงเรือน
+{% endblock %}
+
+{% block page_subtitle %}
+แก้ไขข้อมูลโรงเรือนในระบบ
+{% endblock %}
+
+{% block content %}
+
+<div class="big-card">
+
+    <form method="post" action="/owner/houses/update/{{ house.id }}" class="form-grid">
+
+        <div>
+            <label>รหัสโรงเรือน</label>
+            <input type="text" name="house_code" value="{{ house.house_code }}" required>
+        </div>
+
+        <div>
+            <label>ชื่อโรงเรือน</label>
+            <input type="text" name="house_name" value="{{ house.house_name }}" required>
+        </div>
+
+        <div>
+            <label>ฟาร์มที่สังกัด</label>
+            <select name="farm_id" required>
+                {% for farm in farms %}
+                <option value="{{ farm.id }}" {% if house.farm_id == farm.id %}selected{% endif %}>
+                    {{ farm.farm_name }} - {{ farm.customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>ความกว้าง</label>
+            <input type="number" name="width" value="{{ house.width }}" min="0">
+        </div>
+
+        <div>
+            <label>ความยาว</label>
+            <input type="number" name="length" value="{{ house.length }}" min="0">
+        </div>
+
+        <div>
+            <label>ความจุไก่</label>
+            <input type="number" name="chicken_capacity" value="{{ house.chicken_capacity }}" min="0">
+        </div>
+
+        <div>
+            <label>ประเภทโรงเรือน</label>
+            <select name="house_type">
+                <option value="" {% if house.house_type == "" %}selected{% endif %}>ไม่ระบุ</option>
+                <option value="เปิด" {% if house.house_type == "เปิด" %}selected{% endif %}>โรงเรือนเปิด</option>
+                <option value="ปิด" {% if house.house_type == "ปิด" %}selected{% endif %}>โรงเรือนปิด</option>
+                <option value="EVAP" {% if house.house_type == "EVAP" %}selected{% endif %}>โรงเรือน EVAP</option>
+            </select>
+        </div>
+
+        <div>
+            <label>สถานะ</label>
+            <select name="status">
+                <option value="ใช้งาน" {% if house.status == "ใช้งาน" %}selected{% endif %}>ใช้งาน</option>
+                <option value="พักใช้งาน" {% if house.status == "พักใช้งาน" %}selected{% endif %}>พักใช้งาน</option>
+            </select>
+        </div>
+
+        <div class="form-action">
+            <button type="submit" class="primary-btn">
+                บันทึกการแก้ไข
+            </button>
+        </div>
+
+    </form>
+
+    <br>
+
+    <a href="/owner/houses" class="small-btn link-btn">
+        กลับ
+    </a>
+
+</div>
+
+{% endblock %}
